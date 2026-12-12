@@ -175,7 +175,7 @@
     setInterval(function () { if (asleep && running && performance.now() - lastGust > 9000) wake(); }, 1000);
     var ptr = { x: -9999, y: -9999, vx: 0, vy: 0 };
     var WORD = box.getAttribute('aria-label') || '동행';
-    var GAP = 0.32; // 글자 사이 띄움 (글자 크기 대비) : '동 행'
+    var GAP = 0.16; // 글자 사이 반 칸 띄움 (글자 크기 대비)
     // 글자를 한 자씩, 사이를 띄워 그림 (fill 또는 stroke)
     function drawWord(g, fs, how) {
       var chars = WORD.split(''), n = chars.length, step = fs * (1 + GAP);
