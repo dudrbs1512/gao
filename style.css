@@ -668,8 +668,12 @@ section{position:relative;padding:clamp(80px,12vw,140px) clamp(20px,5vw,40px)}
 /* 휴대폰·태블릿 2차 : 스크롤 중 페이지 전체를 다시 그리게 만들던 효과 정리 */
 @media (hover:none),(max-width:1024px){
   /* 제목 붓 마스크(매 프레임 다시 그림) → 아래에서 떠오르며 나타남 */
-  .sec-head.ink h2,.journey-head.ink h2,h2.ink,.seals .seals-title{-webkit-mask-image:none;mask-image:none}
-  .sec-head.ink.in h2,.journey-head.ink.in h2,h2.ink.in,.seals.open .seals-title{animation:titleInM 1.6s .1s cubic-bezier(.22,.61,.36,1) both}
+  /* 제목 붓 쓰기 : PC와 같은 왼쪽→오른쪽 번짐. 마스크 위치만 움직이고(아이폰 Safari 지원) 제목을 별도 레이어로 분리해 화면 전체를 다시 그리지 않음 */
+  .sec-head.ink h2,.journey-head.ink h2,h2.ink,.seals .seals-title{
+    -webkit-mask-image:linear-gradient(100deg,#000 45%,transparent 52%);mask-image:linear-gradient(100deg,#000 45%,transparent 52%);
+    -webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+    -webkit-mask-position:100% 0;mask-position:100% 0;will-change:transform}
+  .sec-head.ink.in h2,.journey-head.ink.in h2,h2.ink.in,.seals.open .seals-title{animation:writeM 2.6s .1s cubic-bezier(.3,.15,.4,1) forwards,titleIn 2.4s .1s cubic-bezier(.25,.6,.2,1) both}
   /* 흐림 필터 제거 (큰 그림·카드에 걸린 blur는 GPU 부담이 큼) */
   .scroll-art{filter:none;transition:transform 2.4s cubic-bezier(.2,.7,.2,1)}
   .steps li{filter:none;transition:opacity .9s var(--ease),transform 1.1s var(--ease)}
@@ -680,6 +684,27 @@ section{position:relative;padding:clamp(80px,12vw,140px) clamp(20px,5vw,40px)}
   .rod-r{right:-16px;transform:translateX(calc(var(--unroll) * -50cqw))}
   /* 약속 목록 강조 글자 : 색 전환(매 프레임 화면 전체 다시 그림) 대신 처음부터 빨강 */
   .promise-list li h3 em,.promise-list li.ink:not(.in) h3 em{transition:none;color:var(--seal)}
+  /* 하루 두루마리 : 잘라내기(clip-path) 대신 좌우 두 쪽 창을 GPU로 밀어 펼침 (JS가 .split 구조를 만듦) */
+  .scroll-frame.split{transition:none}
+  .scroll-frame.split .scroll-clip{clip-path:none}
+  .sc-half{overflow:hidden}
+  .sc-l{position:relative;width:50%;height:100%}   /* 왼쪽 반은 흐름 안에 두어 두루마리 높이를 그대로 유지 */
+  .sc-r{position:absolute;top:0;bottom:0;left:50%;right:0}
+  .sc-mv{overflow:hidden;will-change:transform}
+  .sc-l .sc-mv{position:relative;height:100%}.sc-r .sc-mv{position:absolute;inset:0}
+  .sc-mv,.split .sc-half .scroll-track,.split .rod{transition:transform 1.15s cubic-bezier(.65,0,.25,1) .1s}
+  .split .sc-half .scroll-track{right:auto;width:200%;will-change:transform}
+  .sc-l .sc-mv{transform:translateX(100%)}.split .sc-l .scroll-track{left:0;transform:translateX(-50%)}
+  .sc-r .sc-mv{transform:translateX(-100%)}.split .sc-r .scroll-track{left:-100%;transform:translateX(50%)}
+  .split .rod{will-change:transform}
+  .split .rod-l{transform:translateX(50cqw)}.split .rod-r{transform:translateX(-50cqw)}
+  .scroll-frame.split.open .sc-mv,.scroll-frame.split.open .sc-half .scroll-track,.scroll-frame.split.open .rod{transform:none}
+  /* 가오 안내 족자 : 높이(레이아웃) 애니메이션 대신 창·내용을 반대로 밀어 위에서 아래로 펼침 */
+  .jk-body{grid-template-rows:1fr;overflow:hidden;transform:translateY(-100%);will-change:transform}
+  .jk-silk{transform:translateY(100%);will-change:transform}
+  .jk-body,.jk-silk,.jk-bottom{transition:transform 1.5s cubic-bezier(.65,0,.25,1)}
+  .jk-bottom{transform:translateY(calc(-1 * var(--jkh,0px)))}
+  .jokja.open .jk-body,.jokja.open .jk-silk,.jokja.open .jk-bottom{transform:none}
   /* 선 긋기(stroke) 애니메이션은 매 프레임 다시 그림 → 선은 다 그려 두고 GPU 변형(크기·투명도)으로 등장 */
   .l-ring circle{stroke-dashoffset:7;transition:none}
   .l-ring{opacity:0;transform:rotate(-140deg) scale(.7);transition:opacity .7s .2s var(--ease),transform 1.1s .2s cubic-bezier(.5,.05,.3,1)}
@@ -691,5 +716,6 @@ section{position:relative;padding:clamp(80px,12vw,140px) clamp(20px,5vw,40px)}
   .letter.show .l-brush,.jokja.open .jk-brush{transform:none}
 }
 @keyframes titleInM{from{opacity:0;transform:translateY(16px)}}
+@keyframes writeM{to{-webkit-mask-position:0 0;mask-position:0 0}}
 /* 지역 제목 : 도장과 함께 등장 (그 전엔 숨김 → 미리 보였다 다시 나타나는 현상 방지) */
 .seals:not(.open) .seals-title{opacity:0}

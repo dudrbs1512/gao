@@ -76,6 +76,28 @@
     if (el === jokja) setTimeout(watchSeals, 1700);
     Array.prototype.forEach.call(kidsOf(el), function (k) { k.classList.add('show'); });
   };
+  // 휴대폰·태블릿 : 두루마리·족자를 GPU 이동만으로 펼치도록 구조 준비 (style.css 휴대폰 블록과 짝)
+  if (window.matchMedia('(hover:none),(max-width:1024px)').matches) {
+    var sFrame = document.querySelector('.scroll-frame'), sClip = sFrame && sFrame.querySelector('.scroll-clip'),
+        sTrack = sClip && sClip.querySelector('.scroll-track');
+    if (sTrack) {
+      var half = function (side, node) {
+        var h = document.createElement('div'), m = document.createElement('div');
+        h.className = 'sc-half sc-' + side; m.className = 'sc-mv'; m.appendChild(node); h.appendChild(m); return h;
+      };
+      var twin = sTrack.cloneNode(true); twin.setAttribute('aria-hidden', 'true');
+      sClip.appendChild(half('l', sTrack)); sClip.appendChild(half('r', twin));
+      sFrame.classList.add('split');
+    }
+    var jkBody = jokja && jokja.querySelector('.jk-body');
+    if (jkBody) {
+      var setJkh = function () { jokja.style.setProperty('--jkh', jkBody.offsetHeight + 'px'); };
+      setJkh(); window.addEventListener('load', setJkh);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(setJkh);
+      var jkW = window.innerWidth;
+      window.addEventListener('resize', function () { if (window.innerWidth !== jkW) { jkW = window.innerWidth; setJkh(); } });
+    }
+  }
   var reveals = document.querySelectorAll('[data-reveal]');
   if ('IntersectionObserver' in window && !reduce) {
     var rio = new IntersectionObserver(function (es) {
