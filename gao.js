@@ -393,9 +393,12 @@
         sway: Math.random() * 6.28, c: PETAL_COLORS[(Math.random() * 4) | 0], o: 0.55 + Math.random() * 0.35
       };
     }
-    var skip = 0;
+    var skip = 0, lastScroll = 0;
+    // 휴대폰 : 스크롤하는 동안엔 꽃잎을 멈춰 두어 스크롤에 GPU를 양보 (손을 떼면 0.3초 뒤 다시 날림)
+    if (phone) window.addEventListener('scroll', function () { lastScroll = performance.now(); }, { passive: true });
     function frameFall() {
       if (phone && (skip ^= 1)) { requestAnimationFrame(frameFall); return; } // 휴대폰은 30fps로 충분
+      if (phone && performance.now() - lastScroll < 300) { requestAnimationFrame(frameFall); return; }
       if (!document.hidden) {
         var steps = phone ? 2 : 1; // 30fps에서도 속도는 그대로
         ctx.clearRect(0, 0, W, H);
