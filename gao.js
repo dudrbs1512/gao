@@ -175,17 +175,25 @@
     setInterval(function () { if (asleep && running && performance.now() - lastGust > 9000) wake(); }, 1000);
     var ptr = { x: -9999, y: -9999, vx: 0, vy: 0 };
     var WORD = box.getAttribute('aria-label') || '동행';
+    var GAP = 0.32; // 글자 사이 띄움 (글자 크기 대비) : '동 행'
+    // 글자를 한 자씩, 사이를 띄워 그림 (fill 또는 stroke)
+    function drawWord(g, fs, how) {
+      var chars = WORD.split(''), n = chars.length, step = fs * (1 + GAP);
+      for (var k = 0; k < n; k++) g[how](chars[k], PW / 2 + (k - (n - 1) / 2) * step, PH * 0.52);
+    }
 
     function homes() {
       var off = document.createElement('canvas');
       off.width = PW; off.height = PH;
       var o = off.getContext('2d');
-      var fs = Math.min(PH * 0.8, PW / (WORD.length * 0.98)) * (PW < 600 ? 0.75 : 1); // 휴대폰은 3/4 크기
+      // 휴대폰은 3/4 크기 (띄워도 폭에 여유가 있어 크기 유지), 넓은 화면은 띄운 만큼 폭에 맞춤
+      var fs = PW < 600 ? Math.min(PH * 0.8, PW / (WORD.length * 0.98)) * 0.75
+                        : Math.min(PH * 0.8, PW / (WORD.length * 0.98 + (WORD.length - 1) * GAP));
       o.fillStyle = '#000';
       o.textAlign = 'center'; o.textBaseline = 'middle';
       o.font = '400 ' + fs + 'px "Song Myung", "Gowun Batang", serif';
-      o.fillText(WORD, PW / 2, PH * 0.52);
-      if (PW < 600) { o.lineWidth = Math.max(2, fs * 0.022); o.strokeText(WORD, PW / 2, PH * 0.52); } // 휴대폰 : 획을 굵혀 글자가 또렷하게
+      drawWord(o, fs, 'fillText');
+      if (PW < 600) { o.lineWidth = Math.max(2, fs * 0.022); drawWord(o, fs, 'strokeText'); } // 휴대폰 : 획을 굵혀 글자가 또렷하게
       var data = o.getImageData(0, 0, PW, PH).data;
       var limit = PW < 600 ? 560 : 720;
       var step = Math.max(5, Math.round(fs / 26)), pts;
@@ -227,7 +235,7 @@
       if (ghost && PW < 600) { // 휴대폰 : 꽃잎 뒤에 옅은 먹 글씨를 깔아 '동행'이 바로 읽히게
         pctx.save(); pctx.globalAlpha = 0.1; pctx.fillStyle = '#141414';
         pctx.font = ghost.font; pctx.textAlign = 'center'; pctx.textBaseline = 'middle';
-        pctx.fillText(WORD, PW / 2, PH * 0.52); pctx.restore();
+        drawWord(pctx, ghost.fs, 'fillText'); pctx.restore();
       }
       var R = Math.max(60, PW * 0.08), R2 = R * R;
       if (now - lastGust > 9000) { // occasional breeze ruffles the word
