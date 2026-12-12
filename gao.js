@@ -138,13 +138,16 @@
   }
   var ticking = false;
 
+  // 화면 높이는 크기가 바뀔 때만 읽음 (스크롤마다 읽으면 레이아웃을 강제로 다시 계산)
+  var vhCache = window.innerHeight;
+  window.addEventListener('resize', function () { vhCache = window.innerHeight; });
   function update() {
     ticking = false;
-    var vh = window.innerHeight, y = window.scrollY;
+    var vh = vhCache, y = window.scrollY;
     top.classList.toggle('solid', y > vh * 0.6);
     if (reduce) return;
 
-    if (heroBg && y < vh * 1.2) heroBg.style.setProperty('--py', (y * 0.22) + 'px');
+    if (heroBg && !phone && y < vh * 1.2) heroBg.style.setProperty('--py', (y * 0.22) + 'px');
 
     // postcards: the card underneath shrinks and dims as the next one slides over it
     for (var i = 0; cardsStack() && i < cards.length - 1; i++) {
@@ -167,7 +170,9 @@
   var pc = box && box.querySelector('.petal-canvas');
   if (pc && pc.getContext && !reduce) {
     var pctx = pc.getContext('2d'), pdpr = Math.min(window.devicePixelRatio || 1, 2);
-    var PW = 0, PH = 0, flock = [], running = false, started = false, lastGust = 0;
+    var PW = 0, PH = 0, flock = [], running = false, started = false, lastGust = 0, asleep = false;
+    var wake = function () { if (asleep && running) { asleep = false; requestAnimationFrame(tick); } };
+    setInterval(function () { if (asleep && running && performance.now() - lastGust > 9000) wake(); }, 1000);
     var ptr = { x: -9999, y: -9999, vx: 0, vy: 0 };
     var WORD = box.getAttribute('aria-label') || '동행';
 
@@ -181,7 +186,7 @@
       o.font = '400 ' + fs + 'px "Song Myung", "Gowun Batang", serif';
       o.fillText(WORD, PW / 2, PH * 0.52);
       var data = o.getImageData(0, 0, PW, PH).data;
-      var limit = PW < 600 ? 380 : 720;
+      var limit = PW < 600 ? 200 : 720;
       var step = Math.max(5, Math.round(fs / 26)), pts;
       do {
         pts = [];
@@ -242,17 +247,21 @@
         pctx.restore();
       }
       ptr.vx *= 0.85; ptr.vy *= 0.85;
-      requestAnimationFrame(tick);
+      // 꽃잎이 글자 자리에 다 모여 멈추면 그리기를 쉬고, 바람·터치가 오면 다시 깨움
+      var moving = 0;
+      for (var j = 0; j < flock.length; j++) { var q = flock[j]; if (q.delay > 0 || Math.abs(q.vx) + Math.abs(q.vy) > 0.05) { moving = 1; break; } }
+      if (moving) requestAnimationFrame(tick); else { asleep = true; }
+
     }
     function setPtr(cx, cy) {
       var r = pc.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
       if (ptr.x > -9000) { ptr.vx = x - ptr.x; ptr.vy = y - ptr.y; }
       ptr.x = x; ptr.y = y;
     }
-    pc.addEventListener('pointermove', function (e) { setPtr(e.clientX, e.clientY); });
+    pc.addEventListener('pointermove', function (e) { setPtr(e.clientX, e.clientY); wake(); });
     pc.addEventListener('pointerleave', function () { ptr.x = ptr.y = -9999; });
     pc.addEventListener('pointerdown', function (e) { // tap: burst outward
-      setPtr(e.clientX, e.clientY);
+      setPtr(e.clientX, e.clientY); wake();
       flock.forEach(function (p) {
         var dx = p.x - ptr.x, dy = p.y - ptr.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = Math.max(0, 1 - d / (PW * 0.5)) * 18;
         p.vx += dx / d * f; p.vy += dy / d * f;
@@ -265,7 +274,7 @@
             started = true;
             var go = function () { build(); lastGust = performance.now(); running = true; requestAnimationFrame(tick); };
             if (document.fonts && document.fonts.load) document.fonts.load('400 100px "Song Myung"', WORD).then(go, go); else go();
-          } else if (!running) { running = true; requestAnimationFrame(tick); }
+          } else if (!running) { running = true; asleep = false; requestAnimationFrame(tick); }
         } else { running = false; }
       });
     }, { threshold: 0.15 });
@@ -357,13 +366,17 @@
         sway: Math.random() * 6.28, c: PETAL_COLORS[(Math.random() * 4) | 0], o: 0.55 + Math.random() * 0.35
       };
     }
+    var skip = 0;
     function frameFall() {
+      if (phone && (skip ^= 1)) { requestAnimationFrame(frameFall); return; } // 휴대폰은 30fps로 충분
       if (!document.hidden) {
-        t += 0.006;
-        var wind = Math.sin(t) * 0.35 + Math.sin(t * 2.7) * 0.15 + 0.12;
+        var steps = phone ? 2 : 1; // 30fps에서도 속도는 그대로
         ctx.clearRect(0, 0, W, H);
         for (var i = 0; i < petals.length; i++) {
           var p = petals[i];
+          for (var st = 0; st < steps; st++) {
+          if (i === 0) t += 0.006;
+          var wind = Math.sin(t) * 0.35 + Math.sin(t * 2.7) * 0.15 + 0.12;
           p.sway += 0.02;
           var dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
           if (d2 < 14400) {
@@ -375,7 +388,8 @@
           p.vy += (0.45 + p.s * 0.03 - p.vy) * 0.02;
           p.x += p.vx; p.y += p.vy;
           p.rot += p.spin + p.vx * 0.004; p.spin *= 0.99; p.flip += p.flipSpeed;
-          if (p.y > H + 30 || p.x > W + 60 || p.x < -60) petals[i] = spawn(false);
+          if (p.y > H + 30 || p.x > W + 60 || p.x < -60) { petals[i] = p = spawn(false); }
+          }
           ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.flip));
           ctx.globalAlpha = p.o; ctx.fillStyle = p.c; petalPath(ctx, p.s); ctx.fill(); ctx.restore();
         }
