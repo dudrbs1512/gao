@@ -68,8 +68,12 @@
   // banners / letters: on desktop all open together; on phones each one opens as it scrolls into view
   var phone = window.matchMedia('(max-width: 760px)').matches;
   var kidsOf = function (el) { return el.querySelectorAll('.banner, .letter'); };
+  var jokja = document.querySelector('.jokja'), seals = document.querySelector('.seals'), sealIo = null;
+  var watchSeals = function () { if (sealIo && seals) sealIo.observe(seals.querySelector('ul') || seals); };
   var openAll = function (el) {
     el.classList.add('open');
+    // 지역 도장은 족자가 다 펼쳐진 다음, 아래로 내려와 화면에 들어왔을 때 찍힘
+    if (el === jokja) setTimeout(watchSeals, 1700);
     Array.prototype.forEach.call(kidsOf(el), function (k) { k.classList.add('show'); });
   };
   var reveals = document.querySelectorAll('[data-reveal]');
@@ -96,7 +100,15 @@
         });
       });
     }, { threshold: 0, rootMargin: '0px 0px -38% 0px' });
+    sealIo = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        sealIo.disconnect();
+        openAll(seals);
+      });
+    }, { threshold: 0, rootMargin: '0px 0px ' + (phone ? '-30%' : '-22%') + ' 0px' });
     reveals.forEach(function (el) {
+      if (el === seals) { if (!jokja) watchSeals(); return; }
       var kids = kidsOf(el);
       if (phone && kids.length) Array.prototype.forEach.call(kids, function (k) { kio.observe(k); });
       else if (phone && el.matches('.seals')) kio.observe(el);
