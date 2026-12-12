@@ -170,7 +170,7 @@
   var pc = box && box.querySelector('.petal-canvas');
   if (pc && pc.getContext && !reduce) {
     var pctx = pc.getContext('2d'), pdpr = Math.min(window.devicePixelRatio || 1, 2);
-    var PW = 0, PH = 0, flock = [], running = false, started = false, lastGust = 0, asleep = false;
+    var PW = 0, PH = 0, flock = [], running = false, started = false, lastGust = 0, asleep = false, ghost = null;
     var wake = function () { if (asleep && running) { asleep = false; requestAnimationFrame(tick); } };
     setInterval(function () { if (asleep && running && performance.now() - lastGust > 9000) wake(); }, 1000);
     var ptr = { x: -9999, y: -9999, vx: 0, vy: 0 };
@@ -185,8 +185,9 @@
       o.textAlign = 'center'; o.textBaseline = 'middle';
       o.font = '400 ' + fs + 'px "Song Myung", "Gowun Batang", serif';
       o.fillText(WORD, PW / 2, PH * 0.52);
+      if (PW < 600) { o.lineWidth = Math.max(2, fs * 0.022); o.strokeText(WORD, PW / 2, PH * 0.52); } // 휴대폰 : 획을 굵혀 글자가 또렷하게
       var data = o.getImageData(0, 0, PW, PH).data;
-      var limit = PW < 600 ? 200 : 720;
+      var limit = PW < 600 ? 560 : 720;
       var step = Math.max(5, Math.round(fs / 26)), pts;
       do {
         pts = [];
@@ -197,7 +198,8 @@
         }
         step += 1;
       } while (pts.length > limit);
-      return { pts: pts, size: step * 0.62 };
+      ghost = { fs: fs, font: o.font };
+      return { pts: pts, size: step * (PW < 600 ? 0.58 : 0.62) };
     }
     function build() {
       var r = box.getBoundingClientRect();
@@ -222,6 +224,11 @@
     function tick(now) {
       if (!running) return;
       pctx.clearRect(0, 0, PW, PH);
+      if (ghost && PW < 600) { // 휴대폰 : 꽃잎 뒤에 옅은 먹 글씨를 깔아 '동행'이 바로 읽히게
+        pctx.save(); pctx.globalAlpha = 0.1; pctx.fillStyle = '#141414';
+        pctx.font = ghost.font; pctx.textAlign = 'center'; pctx.textBaseline = 'middle';
+        pctx.fillText(WORD, PW / 2, PH * 0.52); pctx.restore();
+      }
       var R = Math.max(60, PW * 0.08), R2 = R * R;
       if (now - lastGust > 9000) { // occasional breeze ruffles the word
         lastGust = now;
