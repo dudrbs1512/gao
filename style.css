@@ -515,7 +515,7 @@ section{position:relative;padding:clamp(80px,12vw,140px) clamp(20px,5vw,40px)}
 .dock{display:none}
 @media (max-width:860px){
   .about{grid-template-columns:1fr}
-  .petal-type{height:clamp(240px,62vw,380px)}
+  .petal-type{height:clamp(200px,50vw,320px)}
   .keys ul{grid-template-columns:repeat(2,1fr)}
   .keys li:nth-child(odd)::before{display:none}
   .keys li{border-bottom:1px solid var(--line)}

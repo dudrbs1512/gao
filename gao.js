@@ -180,7 +180,7 @@
       var off = document.createElement('canvas');
       off.width = PW; off.height = PH;
       var o = off.getContext('2d');
-      var fs = Math.min(PH * 0.8, PW / (WORD.length * 0.98));
+      var fs = Math.min(PH * 0.8, PW / (WORD.length * 0.98)) * (PW < 600 ? 0.75 : 1); // 휴대폰은 3/4 크기
       o.fillStyle = '#000';
       o.textAlign = 'center'; o.textBaseline = 'middle';
       o.font = '400 ' + fs + 'px "Song Myung", "Gowun Batang", serif';
