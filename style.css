@@ -136,7 +136,7 @@ section{position:relative;padding:clamp(80px,12vw,140px) clamp(20px,5vw,40px)}
 @keyframes brushLine2{from{transform:scaleY(0)}}
 .scroll-cue{position:absolute;bottom:30px;left:50%;width:1px;height:54px;background:var(--line);overflow:hidden;z-index:1}
 .scroll-cue span{position:absolute;left:0;top:-50%;width:1px;height:50%;background:var(--ink);animation:drip 2.4s var(--ease) infinite}
-@keyframes drip{to{top:100%}}
+@keyframes drip{to{transform:translateY(300%)}}
 
 /* 획순 로고 */
 @property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
@@ -638,3 +638,20 @@ section{position:relative;padding:clamp(80px,12vw,140px) clamp(20px,5vw,40px)}
   .dock>*{padding:7px 0}
   .scroll-frame{height:max(420px,80vh)}
 }
+
+/* ---------- 휴대폰·태블릿 성능 : 무거운 효과는 덜고, 모션은 GPU로만 ---------- */
+@media (hover:none),(max-width:1024px){
+  /* 고정 배경은 스크롤마다 화면 전체를 다시 그려서 끊김의 주원인 → 페이지와 함께 흐르게 */
+  body{background-attachment:scroll}
+  /* 반투명 흐림(backdrop-filter)은 스크롤 중 매 프레임 계산 → 거의 불투명한 단색으로 */
+  .top.solid{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(234,226,212,.97)}
+  .dock{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(234,226,212,.98)}
+  /* 글 등장 : 흐림 대신 떠오름 + 서서히 나타남 (아이폰 Safari에서도 확실히 보이도록) */
+  .ink{filter:none;transform:translateY(28px);transition:opacity 1.3s var(--ease),transform 1.5s var(--ease);will-change:opacity,transform}
+  .ink.in{transform:none;will-change:auto}
+  .keys li.in b{animation-name:emInM}
+  .hero-bg img{animation:none}
+}
+@keyframes emInM{from{opacity:0;transform:scale(1.3) translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.ink{transform:none}}
+.off .scroll-cue span,.off .cloth,.off.banners .cloth,.hero.off .hero-bg img{animation-play-state:paused}

@@ -107,10 +107,20 @@
   }
 
 
+  /* ---------- 화면 밖으로 나간 구역의 반복 애니메이션은 멈춤 (휴대폰 배터리·끊김 방지) ---------- */
+  if ('IntersectionObserver' in window) {
+    var idle = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle('off', !e.isIntersecting); });
+    });
+    document.querySelectorAll('.hero, .banners').forEach(function (el) { idle.observe(el); });
+  }
+
   /* ---------- scroll-driven: hero parallax, postcard stack, handscroll ---------- */
   var heroBg = document.querySelector('.hero-bg img');
   var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
-  var cardsStack = function () { return cards.length && getComputedStyle(cards[0]).position === 'sticky'; };
+  // sticky 여부는 화면 폭이 바뀔 때만 다시 확인 (스크롤마다 스타일을 읽으면 휴대폰에서 끊김)
+  var stackOn = null;
+  var cardsStack = function () { if (stackOn === null) stackOn = !!(cards.length && getComputedStyle(cards[0]).position === 'sticky'); return stackOn; };
 
   /* ---------- 휴대폰 : 매니저 라인 카드를 옆으로 넘길 때 점 표시 ---------- */
   var cardsBox = document.querySelector('.cards'), dotsBox = document.querySelector('.cards-dots');
@@ -147,7 +157,7 @@
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+  window.addEventListener('resize', function () { stackOn = null; onScroll(); });
   var scrollImg = document.querySelector('.scroll-art');
   if (scrollImg && !scrollImg.complete) scrollImg.addEventListener('load', onScroll);
   update();
@@ -261,7 +271,12 @@
     }, { threshold: 0.15 });
     pio.observe(box);
     var rt;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (started) build(); }, 200); });
+    var pW = window.innerWidth;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === pW) return; // 주소창 높이 변화는 무시
+      pW = window.innerWidth;
+      clearTimeout(rt); rt = setTimeout(function () { if (started) build(); }, 200);
+    });
   }
 
   /* ---------- 전체 메뉴 (오른쪽 위 세 줄 버튼) ---------- */
@@ -328,7 +343,7 @@
   /* ---------- falling plum petals across the page (wind + cursor) ---------- */
   var cv = document.querySelector('.petals');
   if (!reduce && cv && cv.getContext) {
-    var ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.5 : 2);
     var W = 0, H = 0, petals = [], t = 0;
     var mouse = { x: -9999, y: -9999, vx: 0, vy: 0 };
     var MAX = window.innerWidth < 760 ? 6 : 11;
@@ -371,7 +386,12 @@
     function move(x, y) { if (mouse.x > -9000) { mouse.vx = x - mouse.x; mouse.vy = y - mouse.y; } mouse.x = x; mouse.y = y; }
     window.addEventListener('pointermove', function (e) { move(e.clientX, e.clientY); }, { passive: true });
     window.addEventListener('touchmove', function (e) { var tt = e.touches[0]; if (tt) move(tt.clientX, tt.clientY); }, { passive: true });
-    window.addEventListener('resize', size);
+    var fW = window.innerWidth, fH = window.innerHeight;
+    window.addEventListener('resize', function () {
+      // 폭이 같고 높이만 조금 바뀐 경우(주소창)는 캔버스를 새로 만들지 않음
+      if (window.innerWidth === fW && Math.abs(window.innerHeight - fH) < 160) return;
+      fW = window.innerWidth; fH = window.innerHeight; size();
+    });
     size();
     setTimeout(function () { for (var i = 0; i < MAX; i++) petals.push(spawn(i < MAX / 3)); requestAnimationFrame(frameFall); }, 1500);
   }
