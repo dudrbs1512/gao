@@ -725,3 +725,32 @@ section{position:relative;padding:clamp(80px,12vw,140px) clamp(20px,5vw,40px)}
 .ink.quick .sec-hanja,.sec-hanja.ink.quick,.sec-head.ink.quick h2,.journey-head.ink.quick h2,h2.ink.quick{animation-duration:1.1s!important;animation-delay:0s!important}
 .sec-head.ink.quick .sec-lead{transition-duration:.6s!important;transition-delay:.25s!important}
 
+/* ---------- 버튼 : 낙관 도장 (붉은/먹 인주, 살짝 거친 가장자리, 안쪽 흰 테두리) ---------- */
+.top-cta,.yard-btn,.c-btn,.dock>*,.recruit-cta a{
+  --ink-c:var(--seal);
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  border:0!important;color:#fff!important;font-family:var(--title);letter-spacing:.12em;
+  background:
+    radial-gradient(circle at 18% 30%,rgba(255,255,255,.16) 0 1.2px,transparent 2px),
+    radial-gradient(circle at 72% 64%,rgba(255,255,255,.13) 0 1.4px,transparent 2.2px),
+    radial-gradient(circle at 46% 82%,rgba(0,0,0,.12) 0 1.6px,transparent 2.4px),
+    radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.10),transparent 60%),
+    var(--ink-c)!important;
+  background-size:23px 19px,31px 27px,37px 29px,100% 100%,auto!important;
+  box-shadow:inset 0 0 0 3px var(--ink-c),inset 0 0 0 4.5px rgba(255,255,255,.75),0 8px 16px -12px rgba(60,10,10,.7);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0.0 0.4 L4.2 0.5 L8.3 0.8 L12.5 0.4 L16.7 0.5 L20.8 0.5 L25.0 0.2 L29.2 0.5 L33.3 0.6 L37.5 0.7 L41.7 0.1 L45.8 0.3 L50.0 0.1 L54.2 0.7 L58.3 0.6 L62.5 0.0 L66.7 0.9 L70.8 0.9 L75.0 0.6 L79.2 0.6 L83.3 0.1 L87.5 0.0 L91.7 0.5 L95.8 0.1 L100.0 0.2 L99.8 4.2 L100.0 8.3 L99.6 12.5 L99.6 16.7 L99.2 20.8 L99.5 25.0 L99.4 29.2 L99.6 33.3 L99.4 37.5 L99.6 41.7 L99.7 45.8 L99.1 50.0 L99.1 54.2 L99.2 58.3 L99.4 62.5 L99.7 66.7 L99.8 70.8 L99.7 75.0 L99.9 79.2 L99.3 83.3 L99.6 87.5 L99.2 91.7 L99.7 95.8 L99.1 100.0 L95.8 99.2 L91.7 100.0 L87.5 99.8 L83.3 99.2 L79.2 99.6 L75.0 99.1 L70.8 99.6 L66.7 99.9 L62.5 99.4 L58.3 99.3 L54.2 99.8 L50.0 99.9 L45.8 99.7 L41.7 99.1 L37.5 99.3 L33.3 99.9 L29.2 99.8 L25.0 99.9 L20.8 99.9 L16.7 99.3 L12.5 99.8 L8.3 99.5 L4.2 99.6 L0.0 99.8 L0.7 95.8 L0.1 91.7 L0.6 87.5 L0.1 83.3 L0.4 79.2 L0.2 75.0 L0.2 70.8 L0.9 66.7 L0.7 62.5 L0.3 58.3 L0.8 54.2 L0.2 50.0 L0.4 45.8 L0.8 41.7 L0.6 37.5 L0.1 33.3 L0.9 29.2 L0.2 25.0 L0.2 20.8 L0.7 16.7 L0.3 12.5 L0.3 8.3 L0.1 4.2Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0.0 0.4 L4.2 0.5 L8.3 0.8 L12.5 0.4 L16.7 0.5 L20.8 0.5 L25.0 0.2 L29.2 0.5 L33.3 0.6 L37.5 0.7 L41.7 0.1 L45.8 0.3 L50.0 0.1 L54.2 0.7 L58.3 0.6 L62.5 0.0 L66.7 0.9 L70.8 0.9 L75.0 0.6 L79.2 0.6 L83.3 0.1 L87.5 0.0 L91.7 0.5 L95.8 0.1 L100.0 0.2 L99.8 4.2 L100.0 8.3 L99.6 12.5 L99.6 16.7 L99.2 20.8 L99.5 25.0 L99.4 29.2 L99.6 33.3 L99.4 37.5 L99.6 41.7 L99.7 45.8 L99.1 50.0 L99.1 54.2 L99.2 58.3 L99.4 62.5 L99.7 66.7 L99.8 70.8 L99.7 75.0 L99.9 79.2 L99.3 83.3 L99.6 87.5 L99.2 91.7 L99.7 95.8 L99.1 100.0 L95.8 99.2 L91.7 100.0 L87.5 99.8 L83.3 99.2 L79.2 99.6 L75.0 99.1 L70.8 99.6 L66.7 99.9 L62.5 99.4 L58.3 99.3 L54.2 99.8 L50.0 99.9 L45.8 99.7 L41.7 99.1 L37.5 99.3 L33.3 99.9 L29.2 99.8 L25.0 99.9 L20.8 99.9 L16.7 99.3 L12.5 99.8 L8.3 99.5 L4.2 99.6 L0.0 99.8 L0.7 95.8 L0.1 91.7 L0.6 87.5 L0.1 83.3 L0.4 79.2 L0.2 75.0 L0.2 70.8 L0.9 66.7 L0.7 62.5 L0.3 58.3 L0.8 54.2 L0.2 50.0 L0.4 45.8 L0.8 41.7 L0.6 37.5 L0.1 33.3 L0.9 29.2 L0.2 25.0 L0.2 20.8 L0.7 16.7 L0.3 12.5 L0.3 8.3 L0.1 4.2Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  transform:rotate(-.7deg);transition:transform .25s var(--ease),filter .25s}
+.top-cta:hover,.yard-btn:hover,.c-btn:hover,.dock>*:hover,.recruit-cta a:hover{transform:rotate(0) translateY(-2px);filter:brightness(.92)}
+.top-cta:active,.yard-btn:active,.c-btn:active,.dock>*:active{transform:scale(.97);filter:brightness(.85)}
+.yard-btn-line,.c-btn.line-btn,.dock-line,.recruit-cta a{--ink-c:#2B2725}
+.yard-btn:disabled{filter:grayscale(.4);transform:none}
+.c-btn{display:flex;width:100%;padding:15px 12px;font-size:16px}
+.top-cta{padding:9px 18px}
+.yard-btn span[aria-hidden]{border-color:rgba(255,255,255,.75)}
+.btn-seal{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:5px;font:800 7.5px/1 Arial,sans-serif;letter-spacing:-.02em}
+.dock>*{letter-spacing:.1em}
+.dock>*:nth-child(2){transform:rotate(.7deg)}
+.c-btn{white-space:nowrap;letter-spacing:.06em}
+.recruit-cta a{padding:7px 14px}
+@media (max-width:760px){.c-btn{font-size:15px;letter-spacing:.02em;padding:14px 8px;gap:8px}}
+
