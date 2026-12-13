@@ -18,9 +18,20 @@
 
   /* ---------- ink reveal : section title first, its content after ---------- */
   var HEAD_SEL = '.sec-head.ink, .journey-head.ink, h2.ink';
-  var HEAD_LEAD = 1600; // ms the title gets before the content below it starts
+  var HEAD_LEAD = 600; // ms the title gets before the content below it starts (평소 속도일 때만)
+
+  // 스크롤 속도 감지 : 빨리 내리면 기다림·차례 지연 없이 바로, 짧게 나타나도록
+  var spd = 0, lastY = window.scrollY, lastT = performance.now();
+  window.addEventListener('scroll', function () {
+    var now = performance.now(), y = window.scrollY, dt = now - lastT;
+    if (dt > 0) spd = spd * 0.6 + (Math.abs(y - lastY) / dt) * 0.4;
+    lastY = y; lastT = now;
+  }, { passive: true });
+  var fast = function () { return performance.now() - lastT < 160 && spd > 0.9; }; // 초당 900px 이상
+
   function revealHead(head) {
     if (head.classList.contains('in')) return;
+    if (fast()) head.classList.add('quick');
     head.classList.add('in');
     head._t = Date.now();
   }
@@ -30,11 +41,21 @@
     var head = sec && sec.querySelector(HEAD_SEL);
     if (!head || head === el || head.contains(el) || el.contains(head)) { fn(); return; }
     revealHead(head);
+    // 빨리 내리는 중이거나 제목이 이미 화면 위쪽으로 지나갔으면 기다리지 않음
+    if (fast() || head.getBoundingClientRect().bottom < window.innerHeight * 0.3) { fn(); return; }
     var wait = head._t + HEAD_LEAD - Date.now();
     if (wait > 0) setTimeout(fn, wait); else fn();
   }
+  function showInk(el, idx) {
+    if (el.classList.contains('in')) return;
+    var q = fast();
+    if (q) el.classList.add('quick');
+    el.style.transitionDelay = q ? '0s' : Math.min(idx, 4) * 0.15 + 's';
+    el.classList.add('in');
+  }
 
   var items = document.querySelectorAll('.ink');
+  var pending = [];
   if ('IntersectionObserver' in window && !reduce) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -42,10 +63,7 @@
         var el = e.target;
         io.unobserve(el);
         var idx = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
-        afterHead(el, function () {
-          el.style.transitionDelay = Math.min(idx, 4) * 0.22 + 's';
-          el.classList.add('in');
-        });
+        afterHead(el, function () { showInk(el, idx); });
       });
     }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
     // titles start once they are well inside the screen (content can also pull them in first)
@@ -58,8 +76,26 @@
     }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     items.forEach(function (el) {
       if (el.closest('.hero')) return;
+      pending.push(el);
       if (el.matches(HEAD_SEL)) headIo.observe(el); else io.observe(el);
     });
+    // 스크롤이 멈추면 : 이미 지나쳐 버린(화면 위로 올라간) 요소는 바로 보여줌
+    var settleT;
+    window.addEventListener('scroll', function () {
+      clearTimeout(settleT);
+      settleT = setTimeout(function () {
+        var vh = window.innerHeight;
+        pending = pending.filter(function (el) {
+          if (el.classList.contains('in')) return false;
+          if (el.getBoundingClientRect().top < vh * 0.9) {
+            el.classList.add('quick');
+            if (el.matches(HEAD_SEL)) { revealHead(el); headIo.unobserve(el); } else { io.unobserve(el); el.style.transitionDelay = '0s'; el.classList.add('in'); }
+            return false;
+          }
+          return true;
+        });
+      }, 120);
+    }, { passive: true });
   } else {
     items.forEach(function (el) { el.classList.add('in'); });
   }
@@ -109,7 +145,7 @@
           openAll(el);
         });
       });
-    }, { threshold: 0.25 });
+    }, { threshold: 0, rootMargin: '0px 0px -15% 0px' });
     // phones: each banner / letter waits until it is well inside the screen
     var kio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
@@ -121,7 +157,7 @@
           el.classList.add('show'); el.parentElement.closest('[data-reveal]').classList.add('open');
         });
       });
-    }, { threshold: 0, rootMargin: '0px 0px -38% 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -15% 0px' });
     sealIo = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
