@@ -432,7 +432,8 @@
   // a personal KakaoTalk ID can't be added from a browser: copy the ID, then open the app on phones
   var isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-  document.querySelectorAll('.kakao-btn').forEach(function (btn) {
+  // 카카오톡은 이제 오픈채팅 링크로 바로 연결 (ID 복사 방식은 data-id가 있는 버튼에만 남김)
+  document.querySelectorAll('.kakao-btn[data-id]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var id = btn.getAttribute('data-id');
       copy(id).then(function () {
