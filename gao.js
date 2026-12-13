@@ -18,7 +18,7 @@
 
   /* ---------- ink reveal : section title first, its content after ---------- */
   var HEAD_SEL = '.sec-head.ink, .journey-head.ink, h2.ink';
-  var HEAD_LEAD = 600; // ms the title gets before the content below it starts (평소 속도일 때만)
+  var HEAD_LEAD = 1600; // ms the title gets before the content below it starts (평소 속도일 때만)
 
   // 스크롤 속도 감지 : 빨리 내리면 기다림·차례 지연 없이 바로, 짧게 나타나도록
   var spd = 0, lastY = window.scrollY, lastT = performance.now();
@@ -28,6 +28,22 @@
     lastY = y; lastT = now;
   }, { passive: true });
   var fast = function () { return performance.now() - lastT < 160 && spd > 0.9; }; // 초당 900px 이상
+
+  // 깊이 대기 : 천천히 내릴 땐 요소 윗변이 화면의 line 지점(0=맨 위, 1=맨 아래)까지 올라와야 시작,
+  // 빨리 내리는 중이면 화면에 들어오자마자 바로 시작
+  var gates = [], gateTick = false;
+  function checkGates() {
+    gateTick = false;
+    var vh = window.innerHeight, q = fast();
+    gates = gates.filter(function (g) {
+      if (q || g.el.getBoundingClientRect().top <= vh * g.line) { g.fn(); return false; }
+      return true;
+    });
+  }
+  function gate(el, line, fn) { gates.push({ el: el, line: line, fn: fn }); checkGates(); }
+  window.addEventListener('scroll', function () {
+    if (gates.length && !gateTick) { gateTick = true; requestAnimationFrame(checkGates); }
+  }, { passive: true });
 
   function revealHead(head) {
     if (head.classList.contains('in')) return;
@@ -50,7 +66,7 @@
     if (el.classList.contains('in')) return;
     var q = fast();
     if (q) el.classList.add('quick');
-    el.style.transitionDelay = q ? '0s' : Math.min(idx, 4) * 0.15 + 's';
+    el.style.transitionDelay = q ? '0s' : Math.min(idx, 4) * 0.22 + 's';
     el.classList.add('in');
   }
 
@@ -63,15 +79,15 @@
         var el = e.target;
         io.unobserve(el);
         var idx = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
-        afterHead(el, function () { showInk(el, idx); });
+        gate(el, 0.82, function () { afterHead(el, function () { showInk(el, idx); }); });
       });
     }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
     // titles start once they are well inside the screen (content can also pull them in first)
     var headIo = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
-        revealHead(e.target);
-        headIo.unobserve(e.target);
+        var h = e.target; headIo.unobserve(h);
+        gate(h, 0.8, function () { revealHead(h); });
       });
     }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     items.forEach(function (el) {
@@ -87,7 +103,7 @@
         var vh = window.innerHeight;
         pending = pending.filter(function (el) {
           if (el.classList.contains('in')) return false;
-          if (el.getBoundingClientRect().top < vh * 0.9) {
+          if (el.getBoundingClientRect().top < vh * 0.25) {
             el.classList.add('quick');
             if (el.matches(HEAD_SEL)) { revealHead(el); headIo.unobserve(el); } else { io.unobserve(el); el.style.transitionDelay = '0s'; el.classList.add('in'); }
             return false;
@@ -141,30 +157,28 @@
         if (!e.isIntersecting) return;
         var el = e.target;
         rio.unobserve(el);
-        afterHead(el, function () {
-          openAll(el);
-        });
+        gate(el, 0.7, function () { afterHead(el, function () { openAll(el); }); });
       });
-    }, { threshold: 0, rootMargin: '0px 0px -15% 0px' });
+    }, { threshold: 0 });
     // phones: each banner / letter waits until it is well inside the screen
     var kio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         var el = e.target;
         kio.unobserve(el);
-        afterHead(el, function () {
+        gate(el, 0.62, function () { afterHead(el, function () {
           if (el.matches('[data-reveal]')) { openAll(el); return; }
           el.classList.add('show'); el.parentElement.closest('[data-reveal]').classList.add('open');
-        });
+        }); });
       });
-    }, { threshold: 0, rootMargin: '0px 0px -15% 0px' });
+    }, { threshold: 0 });
     sealIo = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         sealIo.disconnect();
-        openAll(seals);
+        gate(e.target, 0.75, function () { openAll(seals); });
       });
-    }, { threshold: 0, rootMargin: '0px 0px ' + (phone ? '-12%' : '-10%') + ' 0px' });
+    }, { threshold: 0 });
     reveals.forEach(function (el) {
       if (el === seals) { if (!jokja) watchSeals(); return; }
       var kids = kidsOf(el);
