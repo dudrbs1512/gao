@@ -73,7 +73,7 @@
   var openAll = function (el) {
     el.classList.add('open');
     // 지역 도장은 족자가 다 펼쳐진 다음, 아래로 내려와 화면에 들어왔을 때 찍힘
-    if (el === jokja) setTimeout(watchSeals, 1700);
+    if (el === jokja) setTimeout(watchSeals, 1500);
     Array.prototype.forEach.call(kidsOf(el), function (k) { k.classList.add('show'); });
   };
   // 휴대폰·태블릿 : 두루마리·족자를 GPU 이동만으로 펼치도록 구조 준비 (style.css 휴대폰 블록과 짝)
@@ -128,7 +128,7 @@
         sealIo.disconnect();
         openAll(seals);
       });
-    }, { threshold: 0, rootMargin: '0px 0px ' + (phone ? '-30%' : '-22%') + ' 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px ' + (phone ? '-12%' : '-10%') + ' 0px' });
     reveals.forEach(function (el) {
       if (el === seals) { if (!jokja) watchSeals(); return; }
       var kids = kidsOf(el);
